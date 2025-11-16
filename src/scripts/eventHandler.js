@@ -16,8 +16,7 @@ export class EventHandler {
         {
           let digits = btn.dataset.number;
           this.calculator.inputNumber(digits);
-          this.display.updateCurrent(this.calculator.currentValue);
-        })
+          this.display.updateCurrent(this.calculator.expression);})
       });
       
       operator_btns.forEach(btn => 
@@ -26,8 +25,8 @@ export class EventHandler {
             {
             let operator = btn.dataset.operator;
             this.calculator.inputOperator(operator);
-            this.display.updatePrevious(`${this.calculator.previousValue} ${operator}`);
-            this.display.updateCurrent(this.calculator.currentValue);
+            this.display.updatePrevious("")
+            this.display.updateCurrent(this.calculator.expression);
             })
         });
     
@@ -38,8 +37,11 @@ export class EventHandler {
                         let action = btn.dataset.action;
                         if(action === 'equals')
                             {
+                                const expression = this.calculator.expression;
                                 this.calculator.calculate();
+                                this.display.updatePrevious(expression);
                                 this.display.updateCurrent(this.calculator.currentValue);
+                                      
                             }
         
                         else if(action == 'clear')
@@ -50,6 +52,7 @@ export class EventHandler {
                         else if(action == 'delete')
                             {
                                 this.calculator.delete()
+                                this.display.updatePrevious("")
                                 this.display.updateCurrent(this.calculator.currentValue)
                             }
             })

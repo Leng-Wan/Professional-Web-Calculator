@@ -3,75 +3,80 @@ export class Calculator
     constructor()
     {
         this.currentValue = "0";
-        this.previousValue = null;
-        this.operator = null;
-        this.shouldResetDisplay = false;
+        this.expression = "";
     }
     inputNumber(number)
     {
-        if(number === "0" && this.currentValue ==="0") return;
-        if(this.shouldResetDisplay)
+        if(number === "0" && this.expression ==="0") return;
+        if(this.expression === "0" && number !== "0") this.expression = number;
+        else 
         {
-            this.currentValue = number;
-            this.shouldResetDisplay = false;
+            this.expression += number;     
         }
-        else if(this.currentValue === "0" && number !== "0")
-        {
-            this.currentValue = number;
-        }
-        else
-        {
-            this.currentValue += number;
-        }
+        this.currentValue = this.expression || "0";
     }
     inputOperator(operator)
     {
-        if(this.operator) this.calculate();
-
-        this.previousValue = this.currentValue;
-        this.operator = operator;
-        this.shouldResetDisplay = true;
+        const operators = ["+", "-", "*", "/", "%"];
+        const lastChar = this.expression.trim().slice(-1);
+        if(operators.includes(lastChar)) return;
+        this.expression += ` ${operator} `
+        this.currentValue = this.expression;
     }
     calculate()
     {
-        if(!this.operator) return;
-        if(this.currentValue === "0" && this.operator === "/")
+        if(!this.expression) return;
+        const token = this.expression.split(" ")
+        let result = Number(token[0])
+        for(let i =1; i <token.length; i +=2)
         {
-            this.currentValue = "Division by zero error";
-            return;
-        }
-        else 
-        {
-            const prev = Number(this.previousValue);
-            const cur = Number(this.currentValue);
-            switch(this.operator)
+            const op = token[i];
+            const nextNum = Number(token[i+1]);
+            if(op === "+")
             {
-                case "+": this.currentValue = String(prev + cur); break;
-                case "-": this.currentValue = String(prev - cur); break;
-                case "*": this.currentValue = String(prev * cur); break;
-                case "/": this.currentValue = String(prev / cur); break;
-                case '%': this.currentValue = String(prev % cur); break;
+                result += nextNum;
             }
-            this.operator = null;
-            this.previousValue = null;       
-         }
+            else if(op === "-")
+            {
+                result -= nextNum;
+            }
+            else if(op === "*")
+            {
+                result *= nextNum;
+            }
+            else if(op === "/")
+            {
+                if(nextNum === 0)
+                {
+                    this.currentValue = "Error";
+                    return;
+                }
+                result /= nextNum;
+            }
+            else if(op === "%")
+            {
+                if(nextNum === 0) 
+                {
+                    this.currentValue = "Error";
+                    return;
+                }
+                result %= nextNum;
+            }
+        }
+        this.currentValue = result.toString();
+        this.expression = result.toString();
     }
     clear()
     {
         this.currentValue = "0";
-        this.previousValue = null;
-        this.operator = null;
-        this.shouldResetDisplay = false;
+        this.expression = "";
     }
     delete()
     {
-        if(this.currentValue.length > 1)
+        if(this.expression.length >0)
         {
-            this.currentValue = this.currentValue.slice(0,-1);
+            this.expression = this.expression.slice(0, -1).trim();    
         }
-        else if(this.currentValue.length === 1)
-        {
-            this.currentValue = "0";
-        }
+        this.currentValue = this.expression || "0";
     }
 }
